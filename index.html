@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Th3rd Rainbow | Creative Colorist</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --text-color: #ffffff;
+            --rainbow-gradient: linear-gradient(90deg, #ff4d4d, #ffae42, #ffff00, #00ff80, #00bfff, #8a2be2, #ff00ff);
+            --insta-gradient: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);
+            --call-color: #00ff80;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1a1a1a 0%, #050505 100%);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px 10px;
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+
+        /* --- HEADER --- */
+        .header-box { text-align: center; margin-bottom: 20px; }
+        .logo-text { font-size: clamp(38px, 9vw, 55px); font-weight: 900; margin: 0; letter-spacing: -2px; line-height: 1; }
+        .logo-text span:nth-child(1) { color: #ff4d4d; }
+        .logo-text span:nth-child(2) { color: #ffff00; }
+        .logo-text span:nth-child(3) { color: #00ff80; }
+        .tagline { font-weight: 700; color: #888; letter-spacing: 2px; text-transform: uppercase; font-size: 11px; margin-top: 5px; }
+
+        /* --- INTERACTIVE SLIDER --- */
+        .main-container { width: 100%; max-width: 500px; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+        #rainbow-svg { width: 100%; height: auto; overflow: visible; cursor: pointer; touch-action: none; }
+        #thumb { fill: white; stroke: #000; stroke-width: 3; pointer-events: none; }
+
+        /* --- CAPTURE AREA (The Downloadable Quote) --- */
+        #capture-area {
+            width: 280px; height: 360px; background: #000; border-radius: 24px;
+            padding: 15px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+            border: 1px solid #333; box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            text-align: center;
+        }
+
+        .solid-color-div {
+            width: 100%; height: 65%; border-radius: 18px; border: 4px solid #fff;
+            display: flex; align-items: center; justify-content: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .color-name { font-size: 18px; font-weight: 900; background: #fff; color: #000; padding: 5px 12px; border-radius: 8px; text-transform: uppercase; }
+        .quote-info { margin-top: 10px; font-size: 14px; color: #fff; width: 100%; }
+        .quote-price { font-size: 28px; font-weight: 900; color: var(--call-color); margin: 5px 0; }
+        .quote-footer { font-size: 9px; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- CALCULATOR --- */
+        .calc-box { width: 100%; max-width: 500px; background: rgba(255,255,255,0.05); padding: 25px; border-radius: 24px; border: 1px solid #333; margin-top: 20px; box-sizing: border-box; backdrop-filter: blur(10px); }
+        .total-amount { font-size: 4rem; font-weight: 900; background: var(--rainbow-gradient); -webkit-background-clip: text; color: transparent; background-size: 200%; margin: 10px 0; text-align: center; }
+        select { width: 100%; padding: 15px; margin-bottom: 20px; border-radius: 12px; background: #111; color: #fff; border: 1px solid #444; font-size: 16px; outline: none; appearance: none; }
+        
+        .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .btn { padding: 16px 20px; border-radius: 50px; font-weight: 800; cursor: pointer; border: 2px solid #fff; text-decoration: none; font-size: 12px; text-transform: uppercase; flex: 1; min-width: 140px; text-align: center; transition: 0.2s; }
+        .btn:active { transform: scale(0.96); }
+        .btn-call { background: var(--call-color); color: #000; border-color: var(--call-color); }
+        .btn-save { background: #fff; color: #000; }
+
+        /* --- MAP SECTION --- */
+        .info-section { width: 100%; max-width: 500px; margin-top: 30px; text-align: center; }
+        .badge { display: inline-block; background: #222; border: 1px solid #444; padding: 8px 20px; border-radius: 50px; font-size: 11px; margin-bottom: 15px; color: #aaa; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .map-box { width: 100%; height: 250px; border-radius: 24px; overflow: hidden; border: 1px solid #333; margin-bottom: 20px; background: #111; position: relative; }
+        .map-box iframe { width: 100%; height: 100%; border: 0; filter: invert(90%) hue-rotate(180deg) contrast(1.2) grayscale(0.2); }
+        
+        /* --- SOCIALS --- */
+        .social-bar { display: flex; gap: 15px; justify-content: center; margin-top: 20px; padding-bottom: 40px; }
+        .social-icon { width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; text-decoration: none; transition: 0.3s; }
+
+        /* --- MODAL --- */
+        .modal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
+        .modal-img { max-width: 100%; max-height: 70%; border-radius: 20px; border: 2px solid #fff; object-fit: cover; box-shadow: 0 0 30px rgba(255,255,255,0.1); }
+        .close-btn { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 50px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="header-box">
+        <h1 class="logo-text"><span>Th</span><span>3rd</span> Rainbow</h1>
+        <div class="tagline">Upper Coomera Vivid Specialist</div>
+    </div>
+
+    <div class="main-container">
+        <svg id="rainbow-svg" viewBox="0 0 600 220">
+            <defs>
+                <linearGradient id="arcGradient">
+                    <stop offset="0%" stop-color="#FF0000" /><stop offset="16%" stop-color="#FF8000" /><stop offset="32%" stop-color="#FFFF00" /><stop offset="48%" stop-color="#00FF00" /><stop offset="64%" stop-color="#00FFFF" /><stop offset="80%" stop-color="#0000FF" /><stop offset="100%" stop-color="#FF00FF" />
+                </linearGradient>
+            </defs>
+            <path id="rainbow-path" d="M 50,180 A 250,150 0 0,1 550,180" fill="none" stroke-width="50" stroke-linecap="round" stroke="url(#arcGradient)" />
+            <circle id="thumb" cx="50" cy="180" r="28" />
+        </svg>
+
+        <div id="capture-area">
+            <div class="solid-color-div" id="color-box" style="background-color: #FF0000;">
+                <div class="color-name" id="color-text">Fire Red</div>
+            </div>
+            <div class="quote-info">
+                <div id="save-service-name" style="font-weight: 700;">Full Vivid Transformation</div>
+                <div class="quote-price" id="save-price-text">$350</div>
+                <div class="quote-footer">Th3rd Rainbow • Upper Coomera QLD</div>
+            </div>
+        </div>
+        
+        <button class="btn" style="background: rgba(255,255,255,0.1); border: 1px solid #444; color: #fff; font-size: 10px; padding: 8px 15px;" onclick="openModal()">📷 View Hair Inspo</button>
+    </div>
+
+    <div class="calc-box">
+        <select id="service-type" onchange="calculatePrice()">
+            <option value="350">Full Vivid Transformation - $350</option>
+            <option value="175">Rainbow Accents - $175</option>
+            <option value="250">Global Refresh - $250</option>
+        </select>
+        <div class="total-amount" id="total-price">$350</div>
+        
+        <div class="btn-row">
+            <a href="tel:0404123123" class="btn btn-call">📞 Call Now</a>
+            <button class="btn btn-save" onclick="saveImage()">📸 Save Quote</button>
+        </div>
+    </div>
+
+    <div class="info-section">
+        <div class="badge">🕒 Open by Appointment Only</div>
+        
+        <div class="map-box">
+            <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14115.344405944583!2d153.28424565!3d-27.8933568!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6b9116a441e8c567%3A0x502a35af3de98e0!2sUpper%20Coomera%20QLD%204209!5e0!3m2!1sen!2sau!4v1710000000000!5m2!1sen!2sau" 
+                allowfullscreen="" loading="lazy">
+            </iframe>
+        </div>
+
+        <div class="btn-row">
+            <a href="https://maps.apple.com/?q=Upper+Coomera+QLD" class="btn" style="background:transparent; color:#fff;">📍 Directions</a>
+            <a href="https://www.instagram.com/th3rdrainbow/" class="btn" style="background:#fff; color:#000;">📅 Book Now</a>
+        </div>
+
+        <div class="social-bar">
+            <a href="https://www.instagram.com/th3rdrainbow/" class="social-icon" style="background:var(--insta-gradient)">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+            <a href="#" class="social-icon" style="background:#000; border: 1px solid #333;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.17-2.86-.6-4.12-1.31a8.73 8.73 0 0 1-1.89-1.51v7.62a7.51 7.51 0 0 1-2.4 5.51 7.56 7.56 0 0 1-11.23-1.36 7.58 7.58 0 0 1-.9-7.07 7.56 7.56 0 0 1 7.15-4.89c.18 0 .37 0 .55.02v4.05c-.19-.02-.38-.03-.57-.03a3.53 3.53 0 1 0 3.53 3.53V0z"/></svg>
+            </a>
+        </div>
+    </div>
+
+    <div id="hairModal" class="modal" onclick="closeModal()">
+        <span class="close-btn">×</span>
+        <img class="modal-img" id="modelImage" src="">
+        <div style="margin-top:20px; font-weight:900; text-transform:uppercase; letter-spacing: 2px;" id="modal-color-name"></div>
+    </div>
+
+    <script>
+        const svg = document.getElementById('rainbow-svg');
+        const path = document.getElementById('rainbow-path');
+        const thumb = document.getElementById('thumb');
+        const colorBox = document.getElementById('color-box');
+        const colorText = document.getElementById('color-text');
+        const modelImg = document.getElementById('modelImage');
+        const modalLabel = document.getElementById('modal-color-name');
+        const pathLength = path.getTotalLength();
+
+        const colors = [
+            { pos: 0.1, name: "Fire Red", hex: "#FF0000", img: "https://images.pexels.com/photos/1654834/pexels-photo-1654834.jpeg?auto=compress&cs=tinysrgb&w=800" },
+            { pos: 0.25, name: "Sunset Orange", hex: "#FF8000", img: "https://images.pexels.com/photos/333512/pexels-photo-333512.jpeg?auto=compress&cs=tinysrgb&w=800" },
+            { pos: 0.45, name: "Lemon Yellow", hex: "#FFFF00", img: "https://images.pexels.com/photos/2805179/pexels-photo-2805179.jpeg?auto=compress&cs=tinysrgb&w=800" },
+            { pos: 0.65, name: "Acid Green", hex: "#00FF00", img: "https://images.pexels.com/photos/1445695/pexels-photo-1445695.jpeg?auto=compress&cs=tinysrgb&w=800" },
+            { pos: 0.85, name: "Electric Blue", hex: "#0000FF", img: "https://images.pexels.com/photos/1550801/pexels-photo-1550801.jpeg?auto=compress&cs=tinysrgb&w=800" },
+            { pos: 1.0, name: "Vivid Orchid", hex: "#FF00FF", img: "https://images.pexels.com/photos/4556611/pexels-photo-4556611.jpeg?auto=compress&cs=tinysrgb&w=800" }
+        ];
+
+        let currentImgUrl = colors[0].img;
+        let currentName = colors[0].name;
+
+        function updateSlider(e) {
+            const rect = svg.getBoundingClientRect();
+            const clientX = (e.touches ? e.touches[0].clientX : e.clientX);
+            let percent = (clientX - rect.left) / rect.width;
+            percent = Math.max(0, Math.min(1, percent));
+            const point = path.getPointAtLength(percent * pathLength);
+            thumb.setAttribute('cx', point.x);
+            thumb.setAttribute('cy', point.y);
+            const color = colors.find(c => percent <= c.pos) || colors[colors.length-1];
+            colorBox.style.backgroundColor = color.hex;
+            colorText.textContent = color.name;
+            currentImgUrl = color.img;
+            currentName = color.name;
+        }
+
+        let isDragging = false;
+        svg.addEventListener('mousedown', () => isDragging = true);
+        window.addEventListener('mousemove', (e) => { if(isDragging) updateSlider(e); });
+        window.addEventListener('mouseup', () => isDragging = false);
+        svg.addEventListener('touchstart', (e) => { isDragging = true; updateSlider(e); e.preventDefault(); }, {passive: false});
+        window.addEventListener('touchmove', (e) => { if(isDragging) updateSlider(e); }, {passive: false});
+        window.addEventListener('touchend', () => isDragging = false);
+
+        function openModal() {
+            modelImg.src = currentImgUrl;
+            modalLabel.innerText = currentName;
+            document.getElementById('hairModal').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('hairModal').style.display = 'none'; }
+
+        function calculatePrice() { 
+            const select = document.getElementById('service-type');
+            const price = select.value;
+            const serviceName = select.options[select.selectedIndex].text.split(' - ')[0];
+            
+            document.getElementById('total-price').innerText = '$' + price;
+            document.getElementById('save-price-text').innerText = '$' + price;
+            document.getElementById('save-service-name').innerText = serviceName;
+        }
+
+        function saveImage() { 
+            const area = document.getElementById('capture-area');
+            html2canvas(area, {
+                backgroundColor: '#000',
+                scale: 3, // High-res for social sharing
+                useCORS: true
+            }).then(canvas => { 
+                const link = document.createElement('a'); 
+                link.download = 'Th3rdRainbow-Quote.png'; 
+                link.href = canvas.toDataURL('image/png'); 
+                link.click(); 
+            }); 
+        }
+    </script>
+</body>
+</html>
